@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Tích Pin Điện Hóa Bã Cà Phê (Cu-Zn) — 5 Lần Đo (R = 1000 Ω)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        coffee: {
+                            dark: '#3E2723',
+                            medium: '#5D4037',
+                            light: '#EFEBE9',
+                            border: '#D7CCC8',
+                        },
+                        cream: {
+                            base: '#FAF6F0',
+                            card: '#FFFDF9',
+                        },
+                        copper: {
+                            DEFAULT: '#C86D3B',
+                            hover: '#B05A2B',
+                            soft: '#FBEAE0',
+                        },
+                        zinc: {
+                            slate: '#455A64',
+                            soft: '#ECEFF1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF6F0;
+            color: #3E2723;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF6F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #BCAAA4;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5D4037;
+        }
+        .paper-card {
+            background-color: #FFFDF9;
+            border: 1px solid #E6DDD2;
+            box-shadow: 0 4px 18px -4px rgba(62, 39, 35, 0.06);
+        }
+        .trial-card {
+            background-color: #FFFDF9;
+            border: 1px solid #E2D6C8;
+            transition: box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .trial-card:hover {
+            border-color: #C86D3B;
+            box-shadow: 0 8px 22px -6px rgba(200, 109, 59, 0.16);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-copper/20 selection:text-coffee-dark">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <header class="bg-gradient-to-r from-coffee-dark via-coffee-medium to-coffee-dark text-[#FFFDF9] border-b-2 border-copper shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-copper text-white flex items-center justify-center shadow-md border border-amber-200/30 shrink-0 mt-0.5 sm:mt-0">
+                        <i class="fa-solid fa-mug-hot text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-amber-100 border border-white/15 font-semibold">
+                                PIN BÃ CÀ PHÊ • Cu (+) | Zn (-)
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-copper text-white font-bold shadow-sm">
+                                TẢI CỐ ĐỊNH R = 1000 Ω (1 kΩ)
+                            </span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1.5">
+                            Trạm Đo - Bộ Kit STEM năng lượng xanh
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+                    <button type="button" onclick="saveCurrentSessionToHistory()"
+                            class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-bookmark"></i>
+                        <span>Lưu vào lịch sử</span>
+                    </button>
+                    <button type="button" onclick="loadSampleTrials()"
+                            class="px-3.5 py-2.5 rounded-xl bg-copper hover:bg-copper-hover active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-flask-vial"></i>
+                        <span>Nạp số liệu thử</span>
+                    </button>
+                    <button type="button" onclick="clearAllTrials()"
+                            class="px-3.5 py-2.5 rounded-xl bg-zinc-slate hover:bg-[#37474F] active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-eraser"></i>
+                        <span>Xóa trắng</span>
+                    </button>
+                    <button type="button" onclick="exportCSV()"
+                            class="px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] hover:bg-coffee-light active:scale-[0.99] text-coffee-dark text-xs sm:text-sm font-semibold border border-coffee-border shadow-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-file-csv text-copper"></i>
+                        <span>Xuất CSV</span>
+                    </button>
+                    <button type="button" onclick="copyReportText()"
+                            class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] text-amber-50 text-xs sm:text-sm font-semibold border border-white/20 transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Sao chép báo cáo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <section class="space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-coffee-dark">
+                        PHẦN 1. NHẬP SỐ LIỆU ĐO ĐƯỢC
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <span id="autosave-status" class="text-[11px] font-mono text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Tự động lưu: Đã bật
+                    </span>
+                    <div class="text-xs font-mono text-zinc-slate bg-white/80 px-3 py-1.5 rounded-lg border border-coffee-border">
+                        Số lần đo hợp lệ: <strong id="valid-trials-badge" class="text-copper">0 / 5</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="paper-card rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div class="flex items-center gap-2 text-xs font-bold text-coffee-medium shrink-0">
+                    <i class="fa-solid fa-tag text-copper"></i>
+                    <span>Tên mẫu / Ghi chú đợt đo:</span>
+                </div>
+                <input id="session-note-input" type="text" placeholder="VD: Bã cà phê ẩm 45% - Lần đo buổi sáng"
+                       class="flex-grow px-3 py-1.5 rounded-lg border border-coffee-border bg-white text-xs sm:text-sm text-coffee-dark outline-none focus:border-copper focus:ring-2 focus:ring-copper/20">
+                <button type="button" onclick="saveCurrentSessionToHistory()"
+                        class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Lưu đợt đo vào lịch sử</span>
+                </button>
+            </div>
+
+            <div id="trials-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4"></div>
+        </section>
+
+        <section class="paper-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-coffee-border/70 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-slate text-white flex items-center justify-center">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-coffee-dark">
+                            Tính toán giá trị trung bình của các thông số điện, điện trở trong của pin.
+                        </h2>
+                        <p class="text-xs text-stone-600">
+                            Giá trị trung bình cộng và độ lệch chuẩn mẫu ($s = \sqrt{\frac{\sum(x_i - \bar{x})^2}{n-1}}$) cho $E$, $U$, $I$, $r$ và $P$ tại $R = 1000\ \Omega$
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <div class="rounded-xl bg-cream-base border border-coffee-border p-3.5">
+                    <div class="text-xs font-bold text-coffee-medium uppercase tracking-wide flex items-center justify-between">
+                        <span>Suất điện động ($E$)</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-coffee-light text-coffee-dark">V</span>
+                    </div>
+                    <div id="stat-E-mean" class="text-lg font-mono font-bold text-coffee-dark mt-1.5">—</div>
+                    <div id="stat-E-sd" class="text-xs font-mono text-stone-600 mt-0.5">SD: —</div>
+                </div>
+
+                <div class="rounded-xl bg-cream-base border border-coffee-border p-3.5">
+                    <div class="text-xs font-bold text-coffee-medium uppercase tracking-wide flex items-center justify-between">
+                        <span>Hiệu điện thế ($U$)</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-copper font-semibold">V</span>
+                    </div>
+                    <div id="stat-U-mean" class="text-lg font-mono font-bold text-copper mt-1.5">—</div>
+                    <div id="stat-U-sd" class="text-xs font-mono text-stone-600 mt-0.5">SD: —</div>
+                </div>
+
+                <div class="rounded-xl bg-cream-base border border-coffee-border p-3.5">
+                    <div class="text-xs font-bold text-coffee-medium uppercase tracking-wide flex items-center justify-between">
+                        <span>Dòng điện ($I$)</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-soft text-zinc-slate font-semibold">mA</span>
+                    </div>
+                    <div id="stat-I-mean" class="text-lg font-mono font-bold text-zinc-slate mt-1.5">—</div>
+                    <div id="stat-I-sd" class="text-xs font-mono text-stone-600 mt-0.5">SD: —</div>
+                </div>
+
+                <div class="rounded-xl bg-copper-soft/75 border-2 border-copper/50 p-3.5 shadow-xs">
+                    <div class="text-xs font-bold text-coffee-dark uppercase tracking-wide flex items-center justify-between">
+                        <span>Điện trở trong (r)</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-copper text-white font-semibold">Ω</span>
+                    </div>
+                    <div id="stat-r-mean" class="text-lg font-mono font-bold text-coffee-dark mt-1.5">—</div>
+                    <div id="stat-r-sd" class="text-xs font-mono text-coffee-medium font-medium mt-0.5">SD: —</div>
+                </div>
+
+                <div class="rounded-xl bg-cream-base border border-coffee-border p-3.5">
+                    <div class="text-xs font-bold text-coffee-medium uppercase tracking-wide flex items-center justify-between">
+                        <span>Công suất tải ($P$)</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">mW</span>
+                    </div>
+                    <div id="stat-P-mean" class="text-lg font-mono font-bold text-emerald-800 mt-1.5">—</div>
+                    <div id="stat-P-sd" class="text-xs font-mono text-stone-600 mt-0.5">SD: —</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 paper-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-coffee-dark">
+                            Biểu Đồ Biến Thiên $U$, $I$ và $P$ Qua 5 Lần Đo ($R = 1000\ \Omega$)
+                        </h3>
+                    </div>
+                    <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-cream-base border border-coffee-border text-coffee-medium self-start">
+                        Lần 1 → Lần 5
+                    </span>
+                </div>
+                <div class="relative w-full h-[310px] sm:h-[340px]">
+                    <canvas id="uipChart"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 paper-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-coffee-dark">
+                            Điện Trở Trong $r$ ($\Omega$) Từng Lần Đo
+                        </h3>
+                        <p class="text-xs text-stone-600 mt-0.5">
+                            Theo dõi độ ổn định hoặc sự thay đổi nội trở $r$ qua từng lần đo
+                        </p>
+                    </div>
+                    <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-copper-soft text-coffee-dark border border-copper/30 self-start">
+                        Đơn vị: Ω
+                    </span>
+                </div>
+                <div class="relative w-full h-[310px] sm:h-[340px]">
+                    <canvas id="rChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="paper-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-coffee-border/70 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-copper text-white flex items-center justify-center">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-coffee-dark">
+                            Lịch Sử Đợt Đo Đã Lưu (<span id="history-count">0</span>)
+                        </h2>
+                        <p class="text-xs text-stone-600">
+                            Lưu trữ cục bộ trên trình duyệt này. Bấm <strong>Nạp lại</strong> để xem chi tiết, đồ thị hoặc xuất CSV của đợt đo cũ.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="clearAllHistory()"
+                        class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Xóa toàn bộ lịch sử</span>
+                </button>
+            </div>
+
+            <div id="history-list" class="space-y-2.5"></div>
+        </section>
+
+        <section class="paper-card rounded-2xl p-5 text-xs text-stone-700 space-y-2">
+            <div class="font-bold text-coffee-dark text-sm flex items-center gap-2">
+                <i class="fa-solid fa-square-root-variable text-copper"></i>
+                <span>Công Thức Áp Dụng Với Điện Trở Tải Cố Định $R = 1000\ \Omega$</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                <div class="p-3 rounded-xl bg-cream-base border border-coffee-border/80">
+                    <div class="font-semibold text-coffee-medium mb-1">1. Điện trở trong pin ($r$)</div>
+                    <div class="text-coffee-dark">$$r = \frac{E - U}{I}$$</div>
+                </div>
+                <div class="p-3 rounded-xl bg-cream-base border border-coffee-border/80">
+                    <div class="font-semibold text-coffee-medium mb-1">2. Công suất tiêu thụ trên tải $R$</div>
+                    <div class="text-coffee-dark">$$P = U \cdot I$$</div>
+                </div>
+                <div class="p-3 rounded-xl bg-cream-base border border-coffee-border/80">
+                    <div class="font-semibold text-coffee-medium mb-1">3. Đối chiếu tải ngoài $R = 1000\ \Omega$</div>
+                    <div class="text-coffee-dark">$$U_{\text{tính}} = I \cdot 1000\ (\Omega) \quad ; \quad \delta_U = \frac{|U_{\text{đo}} - U_{\text{tính}}|}{U_{\text{đo}}} \cdot 100\%$$</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-coffee-dark text-amber-100/80 text-xs py-4 border-t border-coffee-medium mt-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>Công cụ nghiên cứu pin điện hóa bã cà phê (Cu–Zn) • Tải cố định $R = 1000\ \Omega$</span>
+            <span class="font-mono text-amber-200/90">5 Lần Đo • U, I, P & Nội Trở r</span>
+        </div>
+    </footer>
+
+    <script>
+        const FIXED_LOAD_OHM = 1000;
+        const TRIAL_COUNT = 5;
+        const AUTOSAVE_KEY = 'tramdopin_autosave_v1';
+        const HISTORY_KEY = 'tramdopin_history_v1';
+
+        function createEmptyTrials() {
+            return Array.from({ length: TRIAL_COUNT }, (_, idx) => ({
+                index: idx + 1,
+                E: '',
+                EUnit: 'V',
+                U: '',
+                UUnit: 'V',
+                I: '',
+                IUnit: 'mA'
+            }));
+        }
+
+        let trialsState = createEmptyTrials();
+        let sessionNote = '';
+        let historyState = [];
+        let uipChart = null;
+        let rChart = null;
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error'
+                ? 'bg-red-800 border-red-500 text-white'
+                : 'bg-coffee-dark border-copper text-[#FFFDF9]';
+            const iconClass = type === 'error'
+                ? 'fa-circle-exclamation text-red-200'
+                : 'fa-circle-check text-amber-300';
+
+            toast.className = `${bgColor} border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-base shrink-0"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function saveAutosave() {
+            try {
+                localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
+                    trials: trialsState,
+                    note: sessionNote,
+                    savedAt: new Date().toISOString()
+                }));
+                const el = document.getElementById('autosave-status');
+                if (el) {
+                    const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    el.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1"></i>Đã lưu ${now}`;
+                }
+            } catch (e) {}
+        }
+
+        function loadAutosave() {
+            try {
+                const raw = localStorage.getItem(AUTOSAVE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.trials) && parsed.trials.length === TRIAL_COUNT) {
+                    trialsState = parsed.trials.map((t, idx) => ({
+                        index: idx + 1,
+                        E: String(t.E ?? ''),
+                        EUnit: t.EUnit || 'V',
+                        U: String(t.U ?? ''),
+                        UUnit: t.UUnit || 'V',
+                        I: String(t.I ?? ''),
+                        IUnit: t.IUnit || 'mA'
+                    }));
+                }
+                if (typeof parsed.note === 'string') {
+                    sessionNote = parsed.note;
+                }
+            } catch (e) {}
+        }
+
+        function loadHistoryFromStorage() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                historyState = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(historyState)) historyState = [];
+            } catch (e) {
+                historyState = [];
+            }
+        }
+
+        function persistHistory() {
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(historyState));
+            } catch (e) {
+                showToast('Không thể lưu lịch sử (bộ nhớ trình duyệt đầy)', 'error');
+            }
+        }
+
+        function sanitizeDecimalInput(raw) {
+            let cleaned = raw.replace(/[^\d.,]/g, '');
+            const firstSepIdx = cleaned.search(/[.,]/);
+            if (firstSepIdx !== -1) {
+                const before = cleaned.slice(0, firstSepIdx + 1);
+                const after = cleaned.slice(firstSepIdx + 1).replace(/[.,]/g, '');
+                cleaned = before + after;
+            }
+            return cleaned;
+        }
+
+        function parseDecimal(valStr) {
+            if (valStr === '' || valStr === null || valStr === undefined) return null;
+            const normalized = String(valStr).trim().replace(',', '.');
+            if (normalized === '.' || normalized === ',') return NaN;
+            const num = Number(normalized);
+            return Number.isFinite(num) ? num : NaN;
+        }
+
+        function convertToVolts(valStr, unit) {
+            const num = parseDecimal(valStr);
+            if (num === null) return null;
+            if (!Number.isFinite(num)) return NaN;
+            return unit === 'mV' ? num / 1000 : num;
+        }
+
+        function convertToAmperes(valStr, unit) {
+            const num = parseDecimal(valStr);
+            if (num === null) return null;
+            if (!Number.isFinite(num)) return NaN;
+            if (unit === 'mA') return num / 1000;
+            if (unit === 'uA') return num / 1e6;
+            return num;
+        }
+
+        function evaluateTrial(trial) {
+            const eVal = convertToVolts(trial.E, trial.EUnit);
+            const uVal = convertToVolts(trial.U, trial.UUnit);
+            const iVal = convertToAmperes(trial.I, trial.IUnit);
+
+            const hasENum = eVal !== null;
+            const hasUNum = uVal !== null;
+            const hasINum = iVal !== null;
+
+            if (!hasENum && !hasUNum && !hasINum) {
+                return { status: 'empty', message: 'Chưa nhập số liệu' };
+            }
+
+            if ((hasENum && (!Number.isFinite(eVal) || eVal < 0)) ||
+                (hasUNum && (!Number.isFinite(uVal) || uVal < 0)) ||
+                (hasINum && (!Number.isFinite(iVal) || iVal < 0))) {
+                return { status: 'error', message: 'Giá trị nhập phải là số không âm' };
+            }
+
+            if (!hasENum || (!hasUNum && !hasINum)) {
+                return { status: 'incomplete', message: 'Cần nhập E và ít nhất U hoặc I' };
+            }
+
+            let finalU_V = hasUNum ? uVal : null;
+            let finalI_A = hasINum ? iVal : null;
+            let inferredNote = '';
+            let crossCheck = null;
+
+            if (hasUNum && hasINum) {
+                if (iVal <= 0) {
+                    return { status: 'error', message: 'Dòng điện I phải lớn hơn 0 để tính r' };
+                }
+                const uCalcFromI = iVal * FIXED_LOAD_OHM;
+                if (uVal > 0) {
+                    const diffPct = (Math.abs(uVal - uCalcFromI) / uVal) * 100;
+                    crossCheck = {
+                        uCalcV: uCalcFromI,
+                        diffPct,
+                        isClose: diffPct <= 10
+                    };
+                }
+            } else if (hasUNum && !hasINum) {
+                finalI_A = uVal / FIXED_LOAD_OHM;
+                if (finalI_A <= 0) {
+                    return { status: 'error', message: 'U phải > 0 để suy ra I qua R = 1000 Ω' };
+                }
+                inferredNote = 'Suy I = U/1000Ω';
+            } else if (!hasUNum && hasINum) {
+                if (iVal <= 0) {
+                    return { status: 'error', message: 'Dòng điện I phải > 0' };
+                }
+                finalU_V = iVal * FIXED_LOAD_OHM;
+                inferredNote = 'Suy U = I·1000Ω';
+            }
+
+            if (eVal <= finalU_V) {
+                return {
+                    status: 'error',
+                    message: `E (${eVal.toFixed(3)}V) phải lớn hơn U (${finalU_V.toFixed(3)}V)`
+                };
+            }
+
+            const r_ohm = (eVal - finalU_V) / finalI_A;
+            if (!Number.isFinite(r_ohm) || r_ohm < 0) {
+                return { status: 'error', message: 'Điện trở trong r không hợp lệ' };
+            }
+
+            const p_mW = finalU_V * finalI_A * 1000;
+            const i_mA = finalI_A * 1000;
+
+            return {
+                status: 'valid',
+                E_V: eVal,
+                U_V: finalU_V,
+                I_A: finalI_A,
+                I_mA: i_mA,
+                r_ohm,
+                P_mW: p_mW,
+                inferredNote,
+                crossCheck
+            };
+        }
+
+        function buildTrialOutputParts(evalRes) {
+            if (evalRes.status === 'valid') {
+                const badge = `<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold">Hợp lệ</span>`;
+                const pFormatted = evalRes.P_mW >= 0.01
+                    ? `${evalRes.P_mW.toFixed(3)} mW`
+                    : `${(evalRes.P_mW * 1000).toFixed(2)} µW`;
+
+                const extraTag = evalRes.inferredNote
+                    ? `<div class="text-[10px] font-mono text-zinc-slate mt-1 bg-zinc-soft px-2 py-0.5 rounded inline-block">${evalRes.inferredNote}</div>`
+                    : (evalRes.crossCheck
+                        ? `<div class="text-[10px] font-mono mt-1 ${evalRes.crossCheck.isClose ? 'text-emerald-700' : 'text-amber-700'}">Sai số I·1kΩ: ${evalRes.crossCheck.diffPct.toFixed(1)}%</div>`
+                        : '');
+
+                const body = `
+                    <div class="rounded-xl bg-cream-base border border-coffee-border p-3 space-y-2">
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-[11px] font-semibold text-coffee-medium">Nội trở r:</span>
+                            <span class="font-mono text-base font-bold text-copper">${evalRes.r_ohm.toFixed(2)} Ω</span>
+                        </div>
+                        <div class="flex items-baseline justify-between border-t border-coffee-border/60 pt-1.5">
+                            <span class="text-[11px] font-semibold text-coffee-medium">Công suất P:</span>
+                            <span class="font-mono text-sm font-bold text-emerald-800">${pFormatted}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-mono text-stone-600 pt-0.5">
+                            <span>U: ${evalRes.U_V.toFixed(3)} V</span>
+                            <span>I: ${evalRes.I_mA.toFixed(3)} mA</span>
+                        </div>
+                        ${extraTag ? `<div>${extraTag}</div>` : ''}
+                    </div>
+                `;
+                return { badge, body };
+            }
+
+            if (evalRes.status === 'error') {
+                return {
+                    badge: `<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 font-semibold">Kiểm tra</span>`,
+                    body: `<div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 font-medium leading-snug"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${evalRes.message}</div>`
+                };
+            }
+
+            if (evalRes.status === 'incomplete') {
+                return {
+                    badge: `<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-semibold">Thiếu số</span>`,
+                    body: `<div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 text-xs text-amber-900 leading-snug">${evalRes.message}</div>`
+                };
+            }
+
+            return {
+                badge: `<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 border border-stone-200">Trống</span>`,
+                body: `<div class="rounded-xl bg-cream-base border border-dashed border-coffee-border p-3 text-center text-xs text-stone-400">Nhập E, U hoặc I để tính r và P</div>`
+            };
+        }
+
+        function initTrialsGrid() {
+            const grid = document.getElementById('trials-grid');
+            grid.innerHTML = '';
+
+            trialsState.forEach((trial, idx) => {
+                const card = document.createElement('div');
+                card.className = 'trial-card rounded-2xl p-4 flex flex-col justify-between space-y-3.5';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-coffee-border/60 pb-2">
+                            <span class="text-xs font-bold font-mono uppercase tracking-wide text-coffee-dark">
+                                <i class="fa-solid fa-vial text-copper mr-1"></i>Lần đo #${idx + 1}
+                            </span>
+                            <span id="trial-badge-${idx}"></span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="input-E-${idx}" class="text-xs font-semibold text-coffee-medium">Suất điện động (E)</label>
+                                <select id="unit-E-${idx}" onchange="handleUnitChange(${idx}, 'EUnit', this.value)"
+                                        class="text-[11px] font-mono bg-cream-base border border-coffee-border rounded px-1.5 py-0.5 text-coffee-dark outline-none focus:border-copper">
+                                    <option value="V" ${trial.EUnit === 'V' ? 'selected' : ''}>V</option>
+                                    <option value="mV" ${trial.EUnit === 'mV' ? 'selected' : ''}>mV</option>
+                                </select>
+                            </div>
+                            <input id="input-E-${idx}" type="text" inputmode="decimal" value="${trial.E}" placeholder="VD: 0,92"
+                                   oninput="handleValueInput(${idx}, 'E', this.value)"
+                                   class="w-full px-3 py-1.5 rounded-xl border border-coffee-border bg-white font-mono text-sm text-coffee-dark outline-none focus:border-copper focus:ring-2 focus:ring-copper/20">
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="input-U-${idx}" class="text-xs font-semibold text-coffee-medium">Hiệu điện thế (U)</label>
+                                <select id="unit-U-${idx}" onchange="handleUnitChange(${idx}, 'UUnit', this.value)"
+                                        class="text-[11px] font-mono bg-cream-base border border-coffee-border rounded px-1.5 py-0.5 text-coffee-dark outline-none focus:border-copper">
+                                    <option value="V" ${trial.UUnit === 'V' ? 'selected' : ''}>V</option>
+                                    <option value="mV" ${trial.UUnit === 'mV' ? 'selected' : ''}>mV</option>
+                                </select>
+                            </div>
+                            <input id="input-U-${idx}" type="text" inputmode="decimal" value="${trial.U}" placeholder="VD: 0,48"
+                                   oninput="handleValueInput(${idx}, 'U', this.value)"
+                                   class="w-full px-3 py-1.5 rounded-xl border border-coffee-border bg-white font-mono text-sm text-coffee-dark outline-none focus:border-copper focus:ring-2 focus:ring-copper/20">
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="input-I-${idx}" class="text-xs font-semibold text-coffee-medium">Dòng điện (I)</label>
+                                <select id="unit-I-${idx}" onchange="handleUnitChange(${idx}, 'IUnit', this.value)"
+                                        class="text-[11px] font-mono bg-cream-base border border-coffee-border rounded px-1.5 py-0.5 text-coffee-dark outline-none focus:border-copper">
+                                    <option value="mA" ${trial.IUnit === 'mA' ? 'selected' : ''}>mA</option>
+                                    <option value="uA" ${trial.IUnit === 'uA' ? 'selected' : ''}>µA</option>
+                                    <option value="A" ${trial.IUnit === 'A' ? 'selected' : ''}>A</option>
+                                </select>
+                            </div>
+                            <input id="input-I-${idx}" type="text" inputmode="decimal" value="${trial.I}" placeholder="VD: 0,48"
+                                   oninput="handleValueInput(${idx}, 'I', this.value)"
+                                   class="w-full px-3 py-1.5 rounded-xl border border-coffee-border bg-white font-mono text-sm text-coffee-dark outline-none focus:border-copper focus:ring-2 focus:ring-copper/20">
+                        </div>
+                    </div>
+
+                    <div id="trial-output-${idx}"></div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function handleValueInput(idx, field, rawVal) {
+            const sanitized = sanitizeDecimalInput(rawVal);
+            trialsState[idx][field] = sanitized;
+            const inputEl = document.getElementById(`input-${field}-${idx}`);
+            if (inputEl && inputEl.value !== sanitized) {
+                inputEl.value = sanitized;
+            }
+            refreshAll();
+        }
+
+        function handleUnitChange(idx, unitField, newUnit) {
+            trialsState[idx][unitField] = newUnit;
+            refreshAll();
+        }
+
+        function computeStats(values) {
+            const n = values.length;
+            if (n === 0) return { mean: null, sd: null, n: 0 };
+            const mean = values.reduce((acc, v) => acc + v, 0) / n;
+            if (n < 2) return { mean, sd: null, n };
+            const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1);
+            return { mean, sd: Math.sqrt(variance), n };
+        }
+
+        function formatStatPair(stat, decimals, unit) {
+            if (stat.mean === null) {
+                return { meanText: '—', sdText: 'SD: —' };
+            }
+            const meanText = `${stat.mean.toFixed(decimals)} ${unit}`;
+            const sdText = stat.sd !== null ? `SD: ±${stat.sd.toFixed(decimals)} ${unit}` : 'SD: — (cần ≥ 2 mẫu)';
+            return { meanText, sdText };
+        }
+
+        function initCharts() {
+            const uipCtx = document.getElementById('uipChart').getContext('2d');
+            const rCtx = document.getElementById('rChart').getContext('2d');
+            const labels = ['Lần 1', 'Lần 2', 'Lần 3', 'Lần 4', 'Lần 5'];
+
+            if (uipChart) uipChart.destroy();
+            if (rChart) rChart.destroy();
+
+            uipChart = new Chart(uipCtx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Hiệu điện thế U (V)',
+                            data: [null, null, null, null, null],
+                            borderColor: '#C86D3B',
+                            backgroundColor: 'rgba(200, 109, 59, 0.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.25,
+                            spanGaps: true,
+                            yAxisID: 'yV'
+                        },
+                        {
+                            label: 'Dòng điện I (mA)',
+                            data: [null, null, null, null, null],
+                            borderColor: '#455A64',
+                            backgroundColor: 'rgba(69, 90, 100, 0.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.25,
+                            spanGaps: true,
+                            yAxisID: 'yImW'
+                        },
+                        {
+                            label: 'Công suất tải P (mW)',
+                            data: [null, null, null, null, null],
+                            borderColor: '#047857',
+                            backgroundColor: 'rgba(4, 120, 87, 0.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            borderDash: [5, 4],
+                            tension: 0.25,
+                            spanGaps: true,
+                            yAxisID: 'yImW'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#3E2723'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(62, 39, 35, 0.06)' },
+                            ticks: { color: '#5D4037', font: { family: 'JetBrains Mono', size: 11 } }
+                        },
+                        yV: {
+                            type: 'linear',
+                            position: 'left',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'U (V)',
+                                color: '#C86D3B',
+                                font: { family: 'JetBrains Mono', size: 11, weight: 'bold' }
+                            },
+                            grid: { color: 'rgba(200, 109, 59, 0.12)' },
+                            ticks: { color: '#C86D3B', font: { family: 'JetBrains Mono', size: 11 } }
+                        },
+                        yImW: {
+                            type: 'linear',
+                            position: 'right',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'I (mA) / P (mW)',
+                                color: '#455A64',
+                                font: { family: 'JetBrains Mono', size: 11, weight: 'bold' }
+                            },
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#455A64', font: { family: 'JetBrains Mono', size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            rChart = new Chart(rCtx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Nội trở r (Ω)',
+                            data: [null, null, null, null, null],
+                            backgroundColor: 'rgba(200, 109, 59, 0.78)',
+                            borderColor: '#3E2723',
+                            borderWidth: 1.5,
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#3E2723'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#5D4037', font: { family: 'JetBrains Mono', size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'r (Ω)',
+                                color: '#3E2723',
+                                font: { family: 'JetBrains Mono', size: 11, weight: 'bold' }
+                            },
+                            grid: { color: 'rgba(62, 39, 35, 0.08)' },
+                            ticks: { color: '#3E2723', font: { family: 'JetBrains Mono', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function refreshAll() {
+            const evaluations = trialsState.map(evaluateTrial);
+            let validCount = 0;
+
+            const eList = [];
+            const uList = [];
+            const iList = [];
+            const rList = [];
+            const pList = [];
+
+            const uChartData = [];
+            const iChartData = [];
+            const pChartData = [];
+            const rChartData = [];
+
+            evaluations.forEach((ev, idx) => {
+                const { badge, body } = buildTrialOutputParts(ev);
+                const badgeEl = document.getElementById(`trial-badge-${idx}`);
+                const outEl = document.getElementById(`trial-output-${idx}`);
+                if (badgeEl) badgeEl.innerHTML = badge;
+                if (outEl) outEl.innerHTML = body;
+
+                if (ev.status === 'valid') {
+                    validCount++;
+                    eList.push(ev.E_V);
+                    uList.push(ev.U_V);
+                    iList.push(ev.I_mA);
+                    rList.push(ev.r_ohm);
+                    pList.push(ev.P_mW);
+
+                    uChartData.push(Number(ev.U_V.toFixed(4)));
+                    iChartData.push(Number(ev.I_mA.toFixed(4)));
+                    pChartData.push(Number(ev.P_mW.toFixed(4)));
+                    rChartData.push(Number(ev.r_ohm.toFixed(2)));
+                } else {
+                    uChartData.push(null);
+                    iChartData.push(null);
+                    pChartData.push(null);
+                    rChartData.push(null);
+                }
+            });
+
+            const badgeSummary = document.getElementById('valid-trials-badge');
+            if (badgeSummary) badgeSummary.textContent = `${validCount} / ${TRIAL_COUNT}`;
+
+            const statsMap = [
+                { id: 'E', stat: computeStats(eList), dec: 3, unit: 'V' },
+                { id: 'U', stat: computeStats(uList), dec: 3, unit: 'V' },
+                { id: 'I', stat: computeStats(iList), dec: 3, unit: 'mA' },
+                { id: 'r', stat: computeStats(rList), dec: 2, unit: 'Ω' },
+                { id: 'P', stat: computeStats(pList), dec: 3, unit: 'mW' }
+            ];
+
+            statsMap.forEach(({ id, stat, dec, unit }) => {
+                const { meanText, sdText } = formatStatPair(stat, dec, unit);
+                const meanEl = document.getElementById(`stat-${id}-mean`);
+                const sdEl = document.getElementById(`stat-${id}-sd`);
+                if (meanEl) meanEl.textContent = meanText;
+                if (sdEl) sdEl.textContent = sdText;
+            });
+
+            if (uipChart) {
+                uipChart.data.datasets[0].data = uChartData;
+                uipChart.data.datasets[1].data = iChartData;
+                uipChart.data.datasets[2].data = pChartData;
+                uipChart.update();
+            }
+
+            if (rChart) {
+                rChart.data.datasets[0].data = rChartData;
+                rChart.update();
+            }
+
+            saveAutosave();
+        }
+
+        function syncInputsFromState() {
+            trialsState.forEach((trial, idx) => {
+                const eIn = document.getElementById(`input-E-${idx}`);
+                const uIn = document.getElementById(`input-U-${idx}`);
+                const iIn = document.getElementById(`input-I-${idx}`);
+                const eUn = document.getElementById(`unit-E-${idx}`);
+                const uUn = document.getElementById(`unit-U-${idx}`);
+                const iUn = document.getElementById(`unit-I-${idx}`);
+
+                if (eIn) eIn.value = trial.E;
+                if (uIn) uIn.value = trial.U;
+                if (iIn) iIn.value = trial.I;
+                if (eUn) eUn.value = trial.EUnit;
+                if (uUn) uUn.value = trial.UUnit;
+                if (iUn) iUn.value = trial.IUnit;
+            });
+            const noteEl = document.getElementById('session-note-input');
+            if (noteEl) noteEl.value = sessionNote;
+        }
+
+        function loadSampleTrials() {
+            const samples = [
+                { E: '0,94', EUnit: 'V', U: '0,47', UUnit: 'V', I: '0,47', IUnit: 'mA' },
+                { E: '0,92', EUnit: 'V', U: '0,45', UUnit: 'V', I: '0,45', IUnit: 'mA' },
+                { E: '0,90', EUnit: 'V', U: '0,43', UUnit: 'V', I: '0,43', IUnit: 'mA' },
+                { E: '0,89', EUnit: 'V', U: '0,42', UUnit: 'V', I: '0,42', IUnit: 'mA' },
+                { E: '0,88', EUnit: 'V', U: '0,40', UUnit: 'V', I: '0,40', IUnit: 'mA' }
+            ];
+            trialsState = samples.map((s, idx) => ({ index: idx + 1, ...s }));
+            if (!sessionNote.trim()) {
+                sessionNote = 'Mẫu thử bã cà phê ẩm — Tải R = 1000 Ω';
+            }
+            syncInputsFromState();
+            refreshAll();
+            showToast('Đã nạp 5 lần số liệu mẫu');
+        }
+
+        function clearAllTrials() {
+            trialsState = createEmptyTrials();
+            syncInputsFromState();
+            refreshAll();
+            showToast('Đã xóa trắng bảng nhập số liệu');
+        }
+
+        function saveCurrentSessionToHistory() {
+            const evaluations = trialsState.map(evaluateTrial);
+            const validCount = evaluations.filter(e => e.status === 'valid').length;
+            if (validCount === 0) {
+                showToast('Chưa có lần đo hợp lệ nào để lưu vào lịch sử', 'error');
+                return;
+            }
+
+            const rVals = evaluations.filter(e => e.status === 'valid').map(e => e.r_ohm);
+            const rMean = computeStats(rVals).mean;
+
+            const entry = {
+                id: String(Date.now()),
+                savedAt: new Date().toLocaleString('vi-VN'),
+                note: sessionNote.trim() || `Đợt đo #${historyState.length + 1}`,
+                validCount,
+                rMean: rMean !== null ? rMean.toFixed(2) : '—',
+                trials: JSON.parse(JSON.stringify(trialsState))
+            };
+
+            historyState.unshift(entry);
+            persistHistory();
+            renderHistoryList();
+            showToast(`Đã lưu "${entry.note}" vào lịch sử`);
+        }
+
+        function loadHistoryEntry(id) {
+            const found = historyState.find(item => item.id === id);
+            if (!found) return;
+            trialsState = found.trials.map((t, idx) => ({ index: idx + 1, ...t }));
+            sessionNote = found.note || '';
+            syncInputsFromState();
+            refreshAll();
+            showToast(`Đã nạp lại đợt đo: ${found.note}`);
+        }
+
+        function deleteHistoryEntry(id) {
+            historyState = historyState.filter(item => item.id !== id);
+            persistHistory();
+            renderHistoryList();
+            showToast('Đã xóa mục khỏi lịch sử');
+        }
+
+        function clearAllHistory() {
+            if (historyState.length === 0) return;
+            historyState = [];
+            persistHistory();
+            renderHistoryList();
+            showToast('Đã xóa toàn bộ lịch sử');
+        }
+
+        function renderHistoryList() {
+            const listEl = document.getElementById('history-list');
+            const countEl = document.getElementById('history-count');
+            if (countEl) countEl.textContent = String(historyState.length);
+            if (!listEl) return;
+
+            if (historyState.length === 0) {
+                listEl.innerHTML = `<div class="rounded-xl border border-dashed border-coffee-border p-5 text-center text-xs text-stone-500">Chưa có đợt đo nào được lưu.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = historyState.map(item => `
+                <div class="rounded-xl bg-cream-base border border-coffee-border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-sm text-coffee-dark">${item.note}</div>
+                        <div class="text-xs font-mono text-stone-600 mt-0.5">
+                            ${item.savedAt} • Hợp lệ: <strong>${item.validCount}/5</strong> • r trung bình: <strong class="text-copper">${item.rMean} Ω</strong>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-auto">
+                        <button type="button" onclick="loadHistoryEntry('${item.id}')"
+                                class="px-3 py-1.5 rounded-lg bg-copper hover:bg-copper-hover text-white text-xs font-semibold cursor-pointer">
+                            Nạp lại
+                        </button>
+                        <button type="button" onclick="deleteHistoryEntry('${item.id}')"
+                                class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportCSV() {
+            const rows = [
+                ['Lan_do', 'E_nhap', 'Don_vi_E', 'U_nhap', 'Don_vi_U', 'I_nhap', 'Don_vi_I', 'E_V', 'U_V', 'I_mA', 'r_Ohm', 'P_mW']
+            ];
+            trialsState.forEach((t, idx) => {
+                const ev = evaluateTrial(t);
+                if (ev.status === 'valid') {
+                    rows.push([
+                        idx + 1, t.E, t.EUnit, t.U, t.UUnit, t.I, t.IUnit,
+                        ev.E_V.toFixed(4), ev.U_V.toFixed(4), ev.I_mA.toFixed(4),
+                        ev.r_ohm.toFixed(2), ev.P_mW.toFixed(4)
+                    ]);
+                } else {
+                    rows.push([idx + 1, t.E, t.EUnit, t.U, t.UUnit, t.I, t.IUnit, '', '', '', '', '']);
+                }
+            });
+
+            const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pin_ba_ca_phe_R1000_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file CSV');
+        }
+
+        function copyReportText() {
+            const lines = [
+                `BÁO CÁO ĐO PIN ĐIỆN HÓA BÃ CÀ PHÊ (Cu–Zn) — R = 1000 Ω`,
+                `Ghi chú: ${sessionNote.trim() || 'Không có'}`
+            ];
+            trialsState.forEach((t, idx) => {
+                const ev = evaluateTrial(t);
+                if (ev.status === 'valid') {
+                    lines.push(`Lần ${idx + 1}: E=${ev.E_V.toFixed(3)}V, U=${ev.U_V.toFixed(3)}V, I=${ev.I_mA.toFixed(3)}mA -> r=${ev.r_ohm.toFixed(2)}Ω, P=${ev.P_mW.toFixed(3)}mW`);
+                } else {
+                    lines.push(`Lần ${idx + 1}: Chưa đủ/chưa hợp lệ`);
+                }
+            });
+            navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+                showToast('Đã sao chép báo cáo vào clipboard');
+            }).catch(() => {
+                showToast('Không thể truy cập clipboard', 'error');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAutosave();
+            loadHistoryFromStorage();
+            initTrialsGrid();
+            initCharts();
+            renderHistoryList();
+
+            const noteInput = document.getElementById('session-note-input');
+            if (noteInput) {
+                noteInput.value = sessionNote;
+                noteInput.addEventListener('input', (e) => {
+                    sessionNote = e.target.value;
+                    saveAutosave();
+                });
+            }
+
+            refreshAll();
+        });
+    </script>
+</body>
+</html>
